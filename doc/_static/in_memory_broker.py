@@ -88,4 +88,4 @@ class InMemoryBroker(ServiceBroker):
             return DeprovisionServiceSpec(False)
 
 
-openbrokerapi.api.serve(InMemoryBroker("service-guid", "plan-guid"), None)
+openbrokerapi.api.serve(InMemoryBroker("service-guid", "plan-guid"), None, host="127.0.0.1")

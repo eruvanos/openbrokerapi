@@ -48,4 +48,4 @@ class MyServiceBroker(ServiceBroker):
 print("Start server on 127.0.0.1:5000")
 print("Check the catalog at:")
 print('> curl 127.0.0.1:5000/v2/catalog -H "X-Broker-API-Version: 2.14"')
-openbrokerapi.api.serve(MyServiceBroker(), None)
+openbrokerapi.api.serve(MyServiceBroker(), None, host="127.0.0.1")

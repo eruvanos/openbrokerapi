@@ -194,6 +194,17 @@ class RouterTestCase(unittest.TestCase):
         self.assertIs(spec, result)
         self.b2.get_instance.assert_called_once_with("i1")
 
+    def test_unknown_service_id_cannot_forge_log_lines(self):
+        forged = "x\nERROR forged"
+
+        with self.assertRaises(errors.ErrBadRequest) as raised:
+            self.router.provision("i1", ProvisionDetails(forged, "p1", "org", "space"), True)
+        with self.assertLogs("openbrokerapi.router", level="WARNING") as logs:
+            self.router.get_instance("i1", service_id=forged)
+
+        self.assertNotIn("\n", str(raised.exception))
+        self.assertNotIn("\n", "".join(logs.output))
+
     def test_get_instance_tries_each_provider(self):
         spec = GetInstanceDetailsSpec("s2", "p2")
         self.b1.get_instance.side_effect = errors.ErrInstanceDoesNotExist()

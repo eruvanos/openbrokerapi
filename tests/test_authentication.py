@@ -1,4 +1,5 @@
 import base64
+import io
 import json
 import logging
 from unittest import TestCase
@@ -125,4 +126,19 @@ class RequestLoggingTest(TestCase):
                 self.assertNotIn(secret, output)
         self.assertIn("Authorization:<redacted>", output)
         self.assertIn("X-Broker-Api-Version:2.13", output)
-        self.assertIn(f"<{len(body)} bytes>", output)
+        self.assertIn(f"Content-Length:{len(body)}", output)
+
+    def test_unauthenticated_request_body_is_not_read(self):
+        client = _client(BrokerCredentials("admin", "s3cret"))
+        stream = io.BytesIO(b'{"parameters": {}}')
+
+        response = client.put(
+            "/v2/service_instances/abc",
+            input_stream=stream,
+            content_length=len(stream.getvalue()),
+            content_type="application/json",
+            headers={"X-Broker-Api-Version": "2.13"},
+        )
+
+        self.assertEqual(401, response.status_code)
+        self.assertEqual(0, stream.tell())

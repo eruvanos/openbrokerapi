@@ -46,7 +46,8 @@ class Router(ServiceBroker):
         try:
             return self._get_provider_by_id(service_id)
         except KeyError as e:
-            raise errors.ErrBadRequest("Service {} not found".format(service_id)) from e
+            # the message gets logged: escape control characters, so the id cannot forge log lines
+            raise errors.ErrBadRequest("Service {} not found".format(repr(str(service_id))[1:-1])) from e
 
     def _split_operation(self, operation_data: Optional[str]) -> Tuple[ServiceBroker, Optional[str]]:
         """
@@ -80,7 +81,7 @@ class Router(ServiceBroker):
             try:
                 provider = self._get_provider_by_id(service_id)
             except KeyError:
-                logger.warning("Unknown service_id hint %s, asking each provider", service_id)
+                logger.warning("Unknown service_id hint %r, asking each provider", service_id)
             else:
                 return getattr(provider, method_name)(*args, **kwargs)
 

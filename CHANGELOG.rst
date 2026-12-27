@@ -44,6 +44,9 @@ Changelog
     `Proxy-Authorization` and `Cookie` headers are redacted and only the body size is logged
   - Security: basic authentication compares credentials in constant time, and `BrokerCredentials` with a `None`
     username or password never match
+  - Security: debug logging no longer reads the request body, which buffered it before authentication (the body
+    size is still logged as part of the `Content-Length` header)
+  - Security: `serve_multiple` escapes control characters when logging an unknown `service_id`
 
 **4.8.0**
   - Drop support for EOL Python 3.8, 3.9 and 3.10 (requires Python 3.11+)

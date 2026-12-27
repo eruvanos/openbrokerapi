@@ -74,8 +74,8 @@ class MyServiceBroker2(ServiceBroker):
         return DeprovisionServiceSpec(is_async=False)
 
 
-openbrokerapi.api.serve_multiple([MyServiceBroker1(), MyServiceBroker2()], None)
+openbrokerapi.api.serve_multiple([MyServiceBroker1(), MyServiceBroker2()], None, host="127.0.0.1")
 
 # Behind the scenes
 # router = Router(MyServiceBroker1(), MyServiceBroker2())
-# openbrokerapi.api.serve(router, None)
+# openbrokerapi.api.serve(router, None, host="127.0.0.1")

@@ -14,15 +14,17 @@ CREDENTIAL_HEADERS = frozenset(("authorization", "proxy-authorization", "cookie"
 
 
 def print_request():
-    """Log the request for debugging, without credentials and body content (`parameters` can contain secrets)"""
+    """
+    Log the request headers for debugging, without credentials.
+
+    Must not touch the body: this runs before authentication, and `parameters` can contain secrets.
+    """
     from flask import request
 
     logger.debug("--- Request Start -------------------")
     logger.debug("--- Header")
     for k, v in request.headers:
         logger.debug("%s:%s", k, "<redacted>" if k.lower() in CREDENTIAL_HEADERS else v)
-    logger.debug("--- Body")
-    logger.debug("<%d bytes>", len(request.data))
     logger.debug("--- Request End ---------------------")
 
 

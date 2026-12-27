@@ -100,26 +100,26 @@ You can start with a `skeleton project <https://github.com/eruvanos/openbrokerap
     print('Start server on 127.0.0.1:5000')
     print('Check the catalog at:')
     print('> curl 127.0.0.1:5000/v2/catalog -H "X-Broker-API-Version: 2.14"')
-    api.serve(MyServiceBroker(), None)
+    api.serve(MyServiceBroker(), None, host="127.0.0.1")
 
     # Simply start the server
-    # api.serve(ExampleServiceBroker(), api.BrokerCredentials("", ""))
+    # api.serve(ExampleServiceBroker(), api.BrokerCredentials("", ""), host="127.0.0.1")
 
     # or start the server without authentication
-    # api.serve(ExampleServiceBroker(), None)
+    # api.serve(ExampleServiceBroker(), None, host="127.0.0.1")
 
     # or start the server with multiple authentication
-    # api.serve(ExampleServiceBroker(), [api.BrokerCredentials("", ""), api.BrokerCredentials("", "")])
+    # api.serve(ExampleServiceBroker(), [api.BrokerCredentials("", ""), api.BrokerCredentials("", "")], host="127.0.0.1")
 
     # or with multiple service brokers and multiple credentials
-    # api.serve_multiple([ExampleServiceBroker(), ExampleServiceBroker()], [api.BrokerCredentials("", ""), api.BrokerCredentials("", "")])
+    # api.serve_multiple([ExampleServiceBroker(), ExampleServiceBroker()], [api.BrokerCredentials("", ""), api.BrokerCredentials("", "")], host="127.0.0.1")
 
     # or register blueprint to your own FlaskApp instance
     # app = Flask(__name__)
     # logger = basic_config()  # Use root logger with a basic configuration provided by openbrokerapi.log_util
     # openbroker_bp = api.get_blueprint(ExampleServiceBroker(), api.BrokerCredentials("", ""), logger)
     # app.register_blueprint(openbroker_bp)
-    # app.run("0.0.0.0")
+    # app.run("127.0.0.1")
 
 Deployment
 ----------
