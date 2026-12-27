@@ -9,11 +9,15 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown: # wait before adopting new releases, against supply chain attacks
+      default-days: 7
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: daily
+    cooldown:
+      default-days: 7
     groups:
       # init, analyze and upload-sarif must run the same version
       codeql-action:

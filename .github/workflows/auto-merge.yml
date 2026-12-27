@@ -11,8 +11,41 @@ jobs:
     permissions:
       pull-requests: write
       contents: write
+      vulnerability-alerts: read
     steps:
+      - name: Fetch Dependabot metadata
+        id: metadata
+        if: github.actor == 'dependabot[bot]'
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+
+      # Security updates skip the Dependabot cooldown, so a person has to merge them.
+      # Any PR touching a package with an open alert counts; if the lookup fails, nothing is merged.
+      - name: Check for open security alerts
+        id: alerts
+        if: github.actor == 'dependabot[bot]'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEPENDENCIES: ${{ steps.metadata.outputs.dependency-names }}
+        run: |
+          test -n "$DEPENDENCIES"
+          normalize() { tr '[:upper:]_.' '[:lower:]--'; }
+          alerted=$(gh api --paginate "repos/$GITHUB_REPOSITORY/dependabot/alerts?state=open&per_page=100" \
+            --jq '.[].dependency.package.name' | normalize)
+          security=false
+          for name in $(echo "$DEPENDENCIES" | tr ',' ' ' | normalize); do
+            for package in $alerted; do
+              # actions can be listed with a sub path, like github/codeql-action/init
+              if [[ $name == "$package" || $name == "$package"/* || $package == "$name"/* ]]; then
+                echo "Open security alert for $name, not merging automatically"
+                security=true
+              fi
+            done
+          done
+          echo "security=$security" >> "$GITHUB_OUTPUT"
+
       - name: Enable auto-merge for Dependabot PRs
+        if: github.actor != 'dependabot[bot]' || steps.alerts.outputs.security == 'false'
         run: gh pr merge --auto --merge "$PR_URL"
         env:
           PR_URL: ${{github.event.pull_request.html_url}}
