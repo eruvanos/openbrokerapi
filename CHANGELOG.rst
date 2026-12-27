@@ -1,7 +1,7 @@
 Changelog
 =========
 
-**unreleased**
+**4.9.1**
   - The README is written in Markdown, because PyPI currently shows reStructuredText descriptions as plain text
 
 **4.9.0**
