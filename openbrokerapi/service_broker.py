@@ -12,7 +12,8 @@ import openbrokerapi.settings
 
 def _parse_maintenance_info(maintenance_info) -> Optional[MaintenanceInfo]:
     if isinstance(maintenance_info, dict):
-        return MaintenanceInfo(**maintenance_info)
+        # lenient: a request without `version` must not fail the whole provision/update
+        return MaintenanceInfo(**{"version": None, **maintenance_info})
     return maintenance_info
 
 

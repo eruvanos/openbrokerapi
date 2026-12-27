@@ -16,8 +16,9 @@ class ErrorResponse:
         instance_usable: Optional[bool] = None,
         update_repeatable: Optional[bool] = None,
     ):
-        self.error = error
-        self.description = description
+        # OSB 2.14+: if present, MUST be non-empty strings
+        self.error = error or None
+        self.description = description or None
         self.instance_usable = instance_usable
         self.update_repeatable = update_repeatable
 
@@ -119,6 +120,7 @@ class LastOperationResponse:
         update_repeatable: Optional[bool] = None,
     ):
         self.state = state.value
-        self.description = description
+        # OSB 2.13/2.14: if present, MUST be a non-empty string
+        self.description = description or None
         self.instance_usable = instance_usable
         self.update_repeatable = update_repeatable

@@ -21,13 +21,25 @@ Changelog
   - Add `ServiceInstanceMetadata` (`labels`, `attributes`); provision, update and get-instance responses include
     `metadata` when set, and get-instance also includes `maintenance_info`
   - `instance_usable` and `update_repeatable` can be set on `LastOperation`, and as keyword arguments on
-    `ServiceException` and its subclasses; error bodies only include them for update (both) and deprovision
-    (`instance_usable`)
+    `ServiceException` and the subclasses that can describe a failed update or deprovision (`ErrInvalidParameters`,
+    `ErrPlanChangeNotSupported`, `ErrBadRequest`, `ErrAsyncRequired`, `ErrConcurrentInstanceAccess`,
+    `ErrPlanQuotaExceeded`, `ErrServiceQuotaExceeded`, `ErrMaintenanceInfoConflict`); error bodies only include
+    them for update (both) and deprovision (`instance_usable`)
   - Echo the `X-Broker-API-Request-Identity` header on all broker API responses when the platform sends it
   - A non-numeric `X-Broker-API-Version` header returns 400 instead of 500
   - `serve_multiple` uses the optional `service_id` query hint of fetch instance/binding to pick the broker directly
   - Explicit catalog parameters: `Service.allow_context_updates` and `ServicePlan.plan_updateable`,
     `maximum_polling_duration` and `maintenance_info` (previously only via `**kwargs`)
+  - `ErrInstanceNotFound`/`ErrBindingNotFound` subclass `ErrInstanceDoesNotExist`/`ErrBindingDoesNotExist`:
+    404 on get instance/binding and 410 on deprovision/unbind (previously 500), and `serve_multiple` treats them
+    as "not mine" when searching sub-brokers
+  - `serve_multiple`: an unknown `service_id` on provision, update, bind, unbind or deprovision returns 400
+    (previously 500)
+  - A request `maintenance_info` without `version` is accepted (`version` is `None`) instead of returning 400
+  - Empty `description` (and `error`) strings are left out of `last_operation` and error responses
+    (OSB 2.13/2.14 require non-empty strings if present)
+  - Log a warning when a broker returns an asynchronous result although the request lacked
+    `accepts_incomplete=true` (the spec requires `422 AsyncRequired`)
 
 **4.8.0**
   - Drop support for EOL Python 3.8, 3.9 and 3.10 (requires Python 3.11+)

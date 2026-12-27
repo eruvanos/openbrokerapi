@@ -80,6 +80,19 @@ def _fetch_hints(service_broker: ServiceBroker) -> dict:
     return {name: request.args[name] for name in ("service_id", "plan_id") if name in request.args}
 
 
+def _warn_if_async_not_allowed(logger: logging.Logger, operation: str, is_async: bool, accepts_incomplete: bool):
+    """
+    The spec requires `422 AsyncRequired` instead of `202` if the request lacks `accepts_incomplete=true`;
+    the broker should raise `ErrAsyncRequired` when `async_allowed` is False.
+    """
+    if is_async and not accepts_incomplete:
+        logger.warning(
+            "%s returned an asynchronous result although the request did not include accepts_incomplete=true; "
+            "raise ErrAsyncRequired instead",
+            operation,
+        )
+
+
 def get_blueprint(
     service_broker: ServiceBroker,
     broker_credentials: Union[List[BrokerCredentials], BrokerCredentials, None],
@@ -249,6 +262,7 @@ def get_blueprint(
                 HTTPStatus.UNPROCESSABLE_ENTITY,
             )
 
+        _warn_if_async_not_allowed(logger, "Provision", result.state == ProvisionState.IS_ASYNC, accepts_incomplete)
         if result.state == ProvisionState.IS_ASYNC:
             return (
                 to_json_response(ProvisioningResponse(result.dashboard_url, result.operation, result.metadata)),
@@ -314,6 +328,7 @@ def get_blueprint(
             )
             return to_json_response(error_response), HTTPStatus.UNPROCESSABLE_ENTITY
 
+        _warn_if_async_not_allowed(logger, "Update", result.is_async, accepts_incomplete)
         if result.is_async:
             return (
                 to_json_response(UpdateResponse(result.operation, result.dashboard_url, result.metadata)),
@@ -385,6 +400,7 @@ def get_blueprint(
             )
             return to_json_response(error_response), HTTPStatus.UNPROCESSABLE_ENTITY
 
+        _warn_if_async_not_allowed(logger, "Bind", result.state == BindState.IS_ASYNC, accepts_incomplete)
         response = BindResponse(
             credentials=result.credentials,
             syslog_drain_url=result.syslog_drain_url,
@@ -449,6 +465,7 @@ def get_blueprint(
             )
             return to_json_response(error_response), HTTPStatus.UNPROCESSABLE_ENTITY
 
+        _warn_if_async_not_allowed(logger, "Unbind", result.is_async, accepts_incomplete)
         if result.is_async:
             return (
                 to_json_response(UnbindResponse(result.operation)),
@@ -505,6 +522,7 @@ def get_blueprint(
             )
             return to_json_response(error_response), HTTPStatus.UNPROCESSABLE_ENTITY
 
+        _warn_if_async_not_allowed(logger, "Deprovision", result.is_async, accepts_incomplete)
         if result.is_async:
             return (
                 to_json_response(DeprovisionResponse(result.operation)),

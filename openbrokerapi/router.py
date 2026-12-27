@@ -39,6 +39,15 @@ class Router(ServiceBroker):
                 return broker
         raise KeyError("Service {} not found".format(service_id))
 
+    def _get_requested_provider(self, service_id: str) -> ServiceBroker:
+        """
+        Like `_get_provider_by_id`, for the `service_id` of a request: an unknown id is the platform's error (400)
+        """
+        try:
+            return self._get_provider_by_id(service_id)
+        except KeyError as e:
+            raise errors.ErrBadRequest("Service {} not found".format(service_id)) from e
+
     def _split_operation(self, operation_data: Optional[str]) -> Tuple[ServiceBroker, Optional[str]]:
         """
         Splits an operation string created by `add_service_id_to_async_response`
@@ -113,7 +122,7 @@ class Router(ServiceBroker):
     def provision(
         self, instance_id: str, details: ProvisionDetails, async_allowed: bool, **kwargs
     ) -> ProvisionedServiceSpec:
-        provider = self._get_provider_by_id(details.service_id)
+        provider = self._get_requested_provider(details.service_id)
 
         result = provider.provision(instance_id, details, async_allowed, **kwargs)
         self.add_service_id_to_async_response(result, details.service_id)
@@ -121,7 +130,7 @@ class Router(ServiceBroker):
         return result
 
     def update(self, instance_id: str, details: UpdateDetails, async_allowed: bool, **kwargs) -> UpdateServiceSpec:
-        provider = self._get_provider_by_id(details.service_id)
+        provider = self._get_requested_provider(details.service_id)
         result = provider.update(instance_id, details, async_allowed, **kwargs)
         self.add_service_id_to_async_response(result, details.service_id)
 
@@ -130,14 +139,14 @@ class Router(ServiceBroker):
     def deprovision(
         self, instance_id: str, details: DeprovisionDetails, async_allowed: bool, **kwargs
     ) -> DeprovisionServiceSpec:
-        provider = self._get_provider_by_id(details.service_id)
+        provider = self._get_requested_provider(details.service_id)
         result = provider.deprovision(instance_id, details, async_allowed, **kwargs)
         self.add_service_id_to_async_response(result, details.service_id)
 
         return result
 
     def bind(self, instance_id: str, binding_id: str, details: BindDetails, async_allowed: bool, **kwargs) -> Binding:
-        provider = self._get_provider_by_id(details.service_id)
+        provider = self._get_requested_provider(details.service_id)
         result = provider.bind(instance_id, binding_id, details, async_allowed, **kwargs)
         self.add_service_id_to_async_response(result, details.service_id)
 
@@ -146,7 +155,7 @@ class Router(ServiceBroker):
     def unbind(
         self, instance_id: str, binding_id: str, details: UnbindDetails, async_allowed: bool, **kwargs
     ) -> UnbindSpec:
-        provider = self._get_provider_by_id(details.service_id)
+        provider = self._get_requested_provider(details.service_id)
         result = provider.unbind(instance_id, binding_id, details, async_allowed, **kwargs)
         self.add_service_id_to_async_response(result, details.service_id)
 
