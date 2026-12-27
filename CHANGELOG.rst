@@ -1,6 +1,9 @@
 Changelog
 =========
 
+**4.9.1**
+  - The README is written in Markdown, because PyPI currently shows reStructuredText descriptions as plain text
+
 **4.9.0**
   - Deprovision and unbind no longer reject a `plan_id` that is not (or no longer) in the catalog
   - `ErrInvalidParameters` returns 400 on all endpoints (previously 500 on bind, unbind and deprovision)
