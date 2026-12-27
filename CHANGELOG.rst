@@ -40,6 +40,10 @@ Changelog
     (OSB 2.13/2.14 require non-empty strings if present)
   - Log a warning when a broker returns an asynchronous result although the request lacked
     `accepts_incomplete=true` (the spec requires `422 AsyncRequired`)
+  - Security: debug logs no longer contain credentials or request bodies; the values of the `Authorization`,
+    `Proxy-Authorization` and `Cookie` headers are redacted and only the body size is logged
+  - Security: basic authentication compares credentials in constant time, and `BrokerCredentials` with a `None`
+    username or password never match
 
 **4.8.0**
   - Drop support for EOL Python 3.8, 3.9 and 3.10 (requires Python 3.11+)

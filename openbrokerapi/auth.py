@@ -1,3 +1,4 @@
+import hmac
 from abc import abstractmethod
 from typing import Union, Optional, Awaitable
 
@@ -49,6 +50,17 @@ class BrokerCredentials:
         self.password = password
 
 
+def _constant_time_equals(provided: Optional[str], expected: Optional[str]) -> bool:
+    """
+    Compare without leaking the position of the first difference through timing.
+    A missing value never matches, e.g. Bearer authorization has neither username nor password.
+    """
+    if provided is None or expected is None:
+        return False
+    # compare_digest only accepts non-ASCII input as bytes
+    return hmac.compare_digest(provided.encode("utf-8"), expected.encode("utf-8"))
+
+
 class BasicBrokerAuthenticator(BrokerAuthenticator):
     """
     Basic Authentication for openbrokerapi
@@ -64,7 +76,10 @@ class BasicBrokerAuthenticator(BrokerAuthenticator):
         auth = request.authorization
         if auth:
             for credential in self._credentials:
-                if auth.username == credential.username and auth.password == credential.password:
+                # evaluate both, so a wrong username takes as long as a wrong password
+                username_matches = _constant_time_equals(auth.username, credential.username)
+                password_matches = _constant_time_equals(auth.password, credential.password)
+                if username_matches and password_matches:
                     return
         return (
             to_json_response(
