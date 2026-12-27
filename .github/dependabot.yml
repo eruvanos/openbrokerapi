@@ -14,3 +14,8 @@ updates:
     directory: /
     schedule:
       interval: daily
+    groups:
+      # init, analyze and upload-sarif must run the same version
+      codeql-action:
+        patterns:
+          - "github/codeql-action*"
