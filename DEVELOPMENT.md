@@ -20,7 +20,7 @@ The `python-publish.yml` GitHub Action picks up the new tag, builds with `uv bui
 
 ### Install dependencies
 ```
-uv sync --extra dev
+uv sync
 ```
 
 ### Test
@@ -48,7 +48,9 @@ pip install -i https://testpypi.python.org/simple openbrokerapi
 
 ### Create docs
 
+The docs tools need Python 3.13 or newer, the package itself does not.
+
 ```
 cd doc
-uv run sphinx-build -b html . _build
+uv run --python 3.13 --group docs sphinx-build -b html . _build
 ```
